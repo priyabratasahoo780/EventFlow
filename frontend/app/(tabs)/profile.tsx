@@ -322,7 +322,10 @@ export default function ProfileScreen() {
               </Pressable>
             </View>
 
-            <Pressable style={styles.logoutBtn} onPress={handleLogout}>
+            <Pressable
+              style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.75 }]}
+              onPress={handleLogout}
+            >
               <View style={styles.logoutBtnInner}>
                 <LogOut color={colors.error} size={20} strokeWidth={2.5} />
                 <Text style={styles.logoutBtnText}>LOG OUT</Text>
@@ -626,11 +629,14 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
   },
   logoutBtn: {
     width: '100%',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.dangerLight,
     borderRadius: 16,
     paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.error,
+    marginTop: 4,
   },
   logoutBtnInner: {
     flexDirection: 'row',
@@ -640,6 +646,7 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
   logoutBtnText: {
     fontFamily: 'Poppins_700Bold',
     fontSize: 14,
+    letterSpacing: 1,
     color: colors.error,
   },
   modalOverlay: {
