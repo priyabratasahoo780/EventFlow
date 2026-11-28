@@ -299,44 +299,50 @@ export default function ProfileScreen() {
                 </Pressable>
               </View>
 
-              {/* Default Task Template Option */}
+              {/* Default Task Template Option — Premium Settings Row */}
               <Pressable
                 style={({ pressed }) => [
                   styles.defaultsBtn,
-                  pressed && { transform: [{ scale: 0.97 }], opacity: 0.88 },
+                  pressed && { transform: [{ scale: 0.975 }], opacity: 0.82 },
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   setShowDefaultsModal(true);
                 }}
               >
-                <LinearGradient
-                  colors={[colors.secondary, '#FF5500']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.defaultsBtnGradient}
-                >
-                  <View style={styles.defaultsBtnGlow} />
+                {/* Left orange accent bar */}
+                <View style={styles.defaultsAccentBar} />
+                {/* Icon badge */}
+                <View style={styles.defaultsIconBadge}>
                   <SlidersHorizontal color="#FFFFFF" size={18} strokeWidth={2.5} />
-                  <Text style={styles.defaultsBtnText}>Customize Task Defaults ⚡</Text>
-                </LinearGradient>
+                </View>
+                {/* Text block */}
+                <View style={styles.defaultsTextBlock}>
+                  <Text style={styles.defaultsBtnText}>Customize Task Defaults</Text>
+                  <Text style={styles.defaultsBtnSub}>Set category, priority & reminders</Text>
+                </View>
+                {/* Right chevron */}
+                <View style={styles.defaultsChevron}>
+                  <Text style={styles.defaultsChevronText}>›</Text>
+                </View>
               </Pressable>
             </View>
 
-            {/* Attractive Logout Button with Gradient */}
+            {/* Premium Logout Button */}
             <Pressable
-              style={({ pressed }) => [styles.logoutBtn, pressed && { transform: [{ scale: 0.97 }], opacity: 0.88 }]}
+              style={({ pressed }) => [styles.logoutBtn, pressed && { transform: [{ scale: 0.975 }], opacity: 0.82 }]}
               onPress={handleLogout}
             >
               <LinearGradient
-                colors={['#FF4B4B', '#E10000']}
+                colors={['#D93025', '#B71C1C']}
                 start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
+                end={{ x: 1, y: 1 }}
                 style={styles.logoutBtnGradient}
               >
-                <View style={styles.logoutBtnGlow} />
-                <LogOut color="#FFFFFF" size={20} strokeWidth={2.5} />
-                <Text style={styles.logoutBtnText}>LOG OUT</Text>
+                <View style={styles.logoutBtnIconWrap}>
+                  <LogOut color="#FFFFFF" size={18} strokeWidth={2.5} />
+                </View>
+                <Text style={styles.logoutBtnText}>Log Out</Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -637,79 +643,102 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
   },
   defaultsBtn: {
     width: '100%',
-    borderRadius: 16,
-    marginTop: 12,
-    shadowColor: colors.secondary,
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-    overflow: 'hidden',
-  },
-  defaultsBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 15,
-    gap: 10,
-    borderRadius: 16,
+    marginTop: 14,
+    backgroundColor: colors.card,
+    borderRadius: 18,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,122,0,0.20)',
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  defaultsBtnGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '45%',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+  defaultsAccentBar: {
+    width: 5,
+    alignSelf: 'stretch',
+    backgroundColor: colors.secondary,
+    borderTopLeftRadius: 18,
+    borderBottomLeftRadius: 18,
+  },
+  defaultsIconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.secondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 14,
+    marginVertical: 14,
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  defaultsTextBlock: {
+    flex: 1,
+    paddingLeft: 12,
+    paddingVertical: 14,
   },
   defaultsBtnText: {
-    fontFamily: 'Poppins_800ExtraBold',
-    fontSize: 13,
-    letterSpacing: 0.5,
-    color: '#FFFFFF',
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 13.5,
+    color: colors.text,
+    letterSpacing: 0.1,
+  },
+  defaultsBtnSub: {
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 1,
+    letterSpacing: 0.1,
+  },
+  defaultsChevron: {
+    paddingRight: 16,
+    paddingLeft: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  defaultsChevronText: {
+    fontSize: 26,
+    color: colors.textSecondary,
+    lineHeight: 30,
+    fontWeight: '300',
   },
   logoutBtn: {
     width: '100%',
-    borderRadius: 18,
-    marginTop: 8,
-    shadowColor: '#E10000',
+    borderRadius: 20,
+    marginTop: 20,
+    shadowColor: '#B71C1C',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
-    elevation: 8,
+    elevation: 7,
     overflow: 'hidden',
   },
   logoutBtnGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
+    paddingVertical: 17,
     gap: 10,
-    borderRadius: 18,
-    overflow: 'hidden',
   },
-  logoutBtnGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '45%',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-  },
-  logoutBtnInner: {
-    flexDirection: 'row',
+  logoutBtnIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
   },
   logoutBtnText: {
-    fontFamily: 'Poppins_800ExtraBold',
-    fontSize: 14,
-    letterSpacing: 1.5,
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 15,
+    letterSpacing: 0.6,
     color: '#FFFFFF',
   },
   modalOverlay: {
