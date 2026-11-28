@@ -11,7 +11,7 @@ import { ColorTheme } from '../../constants/theme';
 import { useResponsive } from '../../constants/responsive';
 import { 
   Copy, Share2, LogOut, Camera, Image as ImageIcon, 
-  Edit3, Check, Trash2, X, RefreshCw 
+  Edit3, Check, Trash2, X, RefreshCw, SlidersHorizontal 
 } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from '../../services/haptics';
@@ -20,6 +20,7 @@ import { useRouter } from 'expo-router';
 import api, { resolveMediaUrl } from '../../services/api';
 import { saveMediaToDevice, deleteLocalMediaIfOwned, uploadMediaToCloud } from '../../services/localMediaService';
 import { LinearGradient } from 'expo-linear-gradient';
+import DefaultTaskTemplateModal from '../../components/DefaultTaskTemplateModal';
 
 export default function ProfileScreen() {
   const { user, logout, updateUserProfile } = useAuthStore();
@@ -32,6 +33,7 @@ export default function ProfileScreen() {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(user?.name || '');
+  const [showDefaultsModal, setShowDefaultsModal] = useState(false);
 
   if (!user) return null;
 
@@ -296,6 +298,28 @@ export default function ProfileScreen() {
                   <Text style={styles.actionText}>Share ID</Text>
                 </Pressable>
               </View>
+
+              {/* Default Task Template Option */}
+              <Pressable
+                style={[
+                  styles.actionBtn,
+                  {
+                    width: '100%',
+                    marginTop: 12,
+                    backgroundColor: colors.secondaryLight,
+                    borderColor: colors.secondary,
+                  },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setShowDefaultsModal(true);
+                }}
+              >
+                <SlidersHorizontal color={colors.secondary} size={18} strokeWidth={2.5} />
+                <Text style={[styles.actionText, { color: colors.secondary, fontFamily: 'Poppins_700Bold' }]}>
+                  Customize Task Defaults ⚡
+                </Text>
+              </Pressable>
             </View>
 
             <Pressable style={styles.logoutBtn} onPress={handleLogout}>
@@ -308,6 +332,11 @@ export default function ProfileScreen() {
         </ScrollView>
 
         {/* Interactive Photo Selection Modal (Camera vs Gallery) */}
+        <DefaultTaskTemplateModal
+          visible={showDefaultsModal}
+          onClose={() => setShowDefaultsModal(false)}
+        />
+
         <Modal
           visible={showPhotoModal}
           transparent

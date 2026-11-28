@@ -17,8 +17,16 @@ import { format, subMinutes, subHours, subDays, subWeeks } from 'date-fns';
 import { 
   Calendar as CalendarIcon, Clock,
   AlignLeft, Bell, ChevronLeft, Type,
-  X, Check, Plus, Globe, Lock, Users, User
+  X, Check, Plus, Globe, Lock, Users, User,
+  Sparkles, Zap, SlidersHorizontal
 } from 'lucide-react-native';
+import DefaultTaskTemplateModal from '../components/DefaultTaskTemplateModal';
+import {
+  TaskDefaultTemplate,
+  getTaskDefaultTemplate,
+  buildRemindersFromDefault,
+  DEFAULT_TASK_TEMPLATE,
+} from '../services/taskDefaultsService';
 import * as Haptics from '../services/haptics';
 import api from '../services/api';
 import { useEffect } from 'react';
@@ -173,6 +181,9 @@ export default function AddEventScreen() {
   const [modalShowTimePicker, setModalShowTimePicker] = useState(false);
   const [editingReminderId, setEditingReminderId] = useState<string | null>(null);
 
+  const [defaultTemplate, setDefaultTemplate] = useState<TaskDefaultTemplate>(DEFAULT_TASK_TEMPLATE);
+  const [showDefaultsModal, setShowDefaultsModal] = useState(false);
+
   const formik = useFormik<EventFormData>({
     validationSchema: eventSchema,
     initialValues: existingEvent ? {
@@ -285,6 +296,42 @@ export default function AddEventScreen() {
       }
     }
   });
+
+  const applyDefaultValues = (tpl: TaskDefaultTemplate, showToast = true) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    formik.setFieldValue('category', tpl.category);
+    formik.setFieldValue('priority', tpl.priority);
+    formik.setFieldValue('estimatedDuration', tpl.estimatedDuration);
+    formik.setFieldValue('color', tpl.color);
+    if (tpl.notes && !formik.values.notes) {
+      formik.setFieldValue('notes', tpl.notes);
+    }
+    setDurationUnit(tpl.durationUnit);
+    setVisibility(tpl.visibility as any);
+    if (tpl.locationText && !locationText) {
+      setLocationText(tpl.locationText);
+    }
+    const defReminders = buildRemindersFromDefault(tpl);
+    if (defReminders.length > 0) {
+      setReminders(defReminders);
+    }
+    if (showToast) {
+      if (Platform.OS === 'android') {
+        ToastAndroid.show('⚡ Defaults Applied! Now customize title & time.', ToastAndroid.SHORT);
+      } else {
+        Alert.alert('⚡ Defaults Applied', 'Your default category, priority, duration & alarms are pre-filled.');
+      }
+    }
+  };
+
+  useEffect(() => {
+    getTaskDefaultTemplate().then((tpl) => {
+      setDefaultTemplate(tpl);
+      if (!existingEvent && tpl.autoApply) {
+        applyDefaultValues(tpl, false);
+      }
+    });
+  }, [existingEvent]);
 
   const removeReminder = (idToRemove: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -539,6 +586,40 @@ export default function AddEventScreen() {
           <ScrollView style={styles.scroll} contentContainerStyle={[styles.scrollContent, containerStyle]} showsVerticalScrollIndicator={false}>
             
             <View style={styles.mainCard}>
+              {!existingEvent && (
+                <View style={styles.defaultTemplateBanner}>
+                  <View style={styles.defaultTemplateLeft}>
+                    <View style={[styles.defaultTemplateBadge, { backgroundColor: colors.secondaryLight }]}>
+                      <Zap color={colors.secondary} size={16} strokeWidth={2.5} />
+                    </View>
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <Text style={[styles.defaultTemplateTitle, { color: colors.text }]}>Quick Defaults</Text>
+                      <Text style={[styles.defaultTemplateSub, { color: colors.textSecondary }]}>
+                        {defaultTemplate.category} • {defaultTemplate.priority.toUpperCase()} • {defaultTemplate.estimatedDuration} {defaultTemplate.durationUnit.slice(0, 3)}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.defaultTemplateActions}>
+                    <Pressable
+                      style={[styles.applyDefaultBtn, { backgroundColor: colors.secondary }]}
+                      onPress={() => applyDefaultValues(defaultTemplate, true)}
+                    >
+                      <Sparkles color="#FFFFFF" size={13} strokeWidth={2.5} />
+                      <Text style={styles.applyDefaultBtnText}>Fill Defaults</Text>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.editDefaultBtn, { borderColor: colors.border }]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setShowDefaultsModal(true);
+                      }}
+                    >
+                      <SlidersHorizontal color={colors.textSecondary} size={15} strokeWidth={2} />
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
               <View>
                 <Text style={styles.label}>EVENT TITLE</Text>
                 <View style={[styles.inputWrapper, formik.touched.title && formik.errors.title ? styles.inputError : null, { borderColor: colors.secondary, backgroundColor: colors.secondaryLight }]}>
@@ -1121,6 +1202,15 @@ export default function AddEventScreen() {
           </KeyboardAvoidingView>
         </View>
       </Modal>
+
+      <DefaultTaskTemplateModal
+        visible={showDefaultsModal}
+        onClose={() => setShowDefaultsModal(false)}
+        onSaved={(savedTpl) => {
+          setDefaultTemplate(savedTpl);
+          applyDefaultValues(savedTpl, true);
+        }}
+      />
     </View>
   );
 }
@@ -1393,5 +1483,72 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
   friendSelectName: { fontFamily: 'Poppins_700Bold', fontSize: 14, color: colors.text },
   friendSelectUsername: { fontFamily: 'Poppins_500Medium', fontSize: 12, color: colors.textSecondary },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  checkboxActive: { backgroundColor: colors.success }
+  checkboxActive: { backgroundColor: colors.success },
+
+  // Quick Defaults Banner Styles
+  defaultTemplateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.inputBackground || colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: 18,
+  },
+  defaultTemplateLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 8,
+  },
+  defaultTemplateBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  defaultTemplateTitle: {
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  defaultTemplateSub: {
+    fontFamily: 'Poppins_500Medium',
+    fontSize: 10,
+  },
+  defaultTemplateActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  applyDefaultBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  applyDefaultBtnText: {
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  editDefaultBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.card,
+  },
 });

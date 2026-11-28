@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, Switch, Pressable, ScrollView, Alert, ToastAndroid, Platform, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { VolumeX, Moon, Bell, Download, Upload, Trash2, Info, Users, Volume2, UserPlus, Sun, Lock, UserX } from 'lucide-react-native';
+import { VolumeX, Moon, Bell, Download, Upload, Trash2, Info, Users, Volume2, UserPlus, Sun, Lock, UserX, SlidersHorizontal, ChevronRight } from 'lucide-react-native';
 import { useEventStore } from '../../store/useEventStore';
 import { useThemeStore } from '../../store/useThemeStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -18,6 +18,7 @@ import { Event } from '../../models/Event';
 import * as Haptics from '../../services/haptics';
 import { useRouter } from 'expo-router';
 import AlarmModal from '../../components/AlarmModal';
+import DefaultTaskTemplateModal from '../../components/DefaultTaskTemplateModal';
 
 export default function SettingsScreen() {
   const { setMode, isDark, getColors } = useThemeStore();
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [muteFriendAlarms, setMuteFriendAlarms] = useState(false);
   const [showTestAlarmModal, setShowTestAlarmModal] = useState(false);
+  const [showDefaultsModal, setShowDefaultsModal] = useState(false);
   const router = useRouter();
   
   const { user, updateUserProfile, logout } = useAuthStore();
@@ -312,6 +314,29 @@ export default function SettingsScreen() {
 
             <View style={styles.divider} />
 
+            <Pressable
+              style={({ pressed }) => [styles.settingRow, pressed && { opacity: 0.7 }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setShowDefaultsModal(true);
+              }}
+            >
+              <View style={styles.settingLeft}>
+                <View style={[styles.iconBadge, { backgroundColor: colors.secondaryLight }]}>
+                  <SlidersHorizontal color={colors.secondary} size={18} strokeWidth={2.5} />
+                </View>
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={styles.settingText}>Default Task Template</Text>
+                  <Text style={{ fontFamily: 'Poppins_400Regular', fontSize: 11, color: colors.textSecondary }}>
+                    Pre-set category, priority, duration & alarms
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight color={colors.textSecondary} size={18} strokeWidth={2} />
+            </Pressable>
+
+            <View style={styles.divider} />
+
             <Pressable style={({pressed}) => [styles.settingRow, pressed && { opacity: 0.7 }]} onPress={testAlarmChime}>
               <View style={styles.settingLeft}>
                 <View style={[styles.iconBadge, { backgroundColor: colors.dangerLight }]}>
@@ -486,6 +511,11 @@ export default function SettingsScreen() {
           event={testAlarmEvent}
           onDismiss={() => setShowTestAlarmModal(false)}
           onStartTask={() => setShowTestAlarmModal(false)}
+        />
+
+        <DefaultTaskTemplateModal
+          visible={showDefaultsModal}
+          onClose={() => setShowDefaultsModal(false)}
         />
       </SafeAreaView>
     </View>
