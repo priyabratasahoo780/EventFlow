@@ -301,24 +301,25 @@ export default function ProfileScreen() {
 
               {/* Default Task Template Option */}
               <Pressable
-                style={[
-                  styles.actionBtn,
-                  {
-                    width: '100%',
-                    marginTop: 12,
-                    backgroundColor: colors.secondaryLight,
-                    borderColor: colors.secondary,
-                  },
+                style={({ pressed }) => [
+                  styles.defaultsBtn,
+                  pressed && { transform: [{ scale: 0.97 }], opacity: 0.88 },
                 ]}
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   setShowDefaultsModal(true);
                 }}
               >
-                <SlidersHorizontal color={colors.secondary} size={18} strokeWidth={2.5} />
-                <Text style={[styles.actionText, { color: colors.secondary, fontFamily: 'Poppins_700Bold' }]}>
-                  Customize Task Defaults ⚡
-                </Text>
+                <LinearGradient
+                  colors={[colors.secondary, '#FF5500']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.defaultsBtnGradient}
+                >
+                  <View style={styles.defaultsBtnGlow} />
+                  <SlidersHorizontal color="#FFFFFF" size={18} strokeWidth={2.5} />
+                  <Text style={styles.defaultsBtnText}>Customize Task Defaults ⚡</Text>
+                </LinearGradient>
               </Pressable>
             </View>
 
@@ -633,6 +634,42 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
     fontFamily: 'Poppins_600SemiBold', 
     fontSize: 13, 
     color: colors.text 
+  },
+  defaultsBtn: {
+    width: '100%',
+    borderRadius: 16,
+    marginTop: 12,
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+    overflow: 'hidden',
+  },
+  defaultsBtnGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+    gap: 10,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  defaultsBtnGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  defaultsBtnText: {
+    fontFamily: 'Poppins_800ExtraBold',
+    fontSize: 13,
+    letterSpacing: 0.5,
+    color: '#FFFFFF',
   },
   logoutBtn: {
     width: '100%',
