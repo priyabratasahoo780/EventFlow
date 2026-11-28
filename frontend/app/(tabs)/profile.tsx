@@ -322,14 +322,21 @@ export default function ProfileScreen() {
               </Pressable>
             </View>
 
+            {/* Attractive Logout Button with Gradient */}
             <Pressable
-              style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.75 }]}
+              style={({ pressed }) => [styles.logoutBtn, pressed && { transform: [{ scale: 0.97 }], opacity: 0.88 }]}
               onPress={handleLogout}
             >
-              <View style={styles.logoutBtnInner}>
-                <LogOut color={colors.error} size={20} strokeWidth={2.5} />
+              <LinearGradient
+                colors={['#FF4B4B', '#E10000']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.logoutBtnGradient}
+              >
+                <View style={styles.logoutBtnGlow} />
+                <LogOut color="#FFFFFF" size={20} strokeWidth={2.5} />
                 <Text style={styles.logoutBtnText}>LOG OUT</Text>
-              </View>
+              </LinearGradient>
             </Pressable>
           </View>
         </ScrollView>
@@ -629,14 +636,33 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
   },
   logoutBtn: {
     width: '100%',
-    backgroundColor: colors.dangerLight,
-    borderRadius: 16,
-    paddingVertical: 16,
+    borderRadius: 18,
+    marginTop: 8,
+    shadowColor: '#E10000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 8,
+    overflow: 'hidden',
+  },
+  logoutBtnGradient: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.error,
-    marginTop: 4,
+    paddingVertical: 16,
+    gap: 10,
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  logoutBtnGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
   },
   logoutBtnInner: {
     flexDirection: 'row',
@@ -644,10 +670,10 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
     gap: 8,
   },
   logoutBtnText: {
-    fontFamily: 'Poppins_700Bold',
+    fontFamily: 'Poppins_800ExtraBold',
     fontSize: 14,
-    letterSpacing: 1,
-    color: colors.error,
+    letterSpacing: 1.5,
+    color: '#FFFFFF',
   },
   modalOverlay: {
     flex: 1,
