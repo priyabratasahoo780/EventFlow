@@ -12,6 +12,7 @@ import {
   ToastAndroid,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Check, SlidersHorizontal, Sparkles, Bell, Clock, RotateCcw } from 'lucide-react-native';
 import { useThemeStore } from '../store/useThemeStore';
 import { ColorTheme } from '../constants/theme';
@@ -69,12 +70,16 @@ const REMINDER_OPTIONS = [
 ] as const;
 
 export default function DefaultTaskTemplateModal({ visible, onClose, onSaved }: Props) {
+  const insets = useSafeAreaInsets();
   const { getColors } = useThemeStore();
   const colors = getColors();
   const styles = getStyles(colors);
 
   const [template, setTemplate] = useState<TaskDefaultTemplate>(DEFAULT_TASK_TEMPLATE);
   const [loading, setLoading] = useState(false);
+
+  // Generous bottom padding to ensure buttons sit cleanly above Android navigation bars and iOS home indicators
+  const bottomPadding = Math.max(insets.bottom, Platform.OS === 'android' ? 28 : 20) + 14;
 
   useEffect(() => {
     if (visible) {
@@ -404,7 +409,7 @@ export default function DefaultTaskTemplateModal({ visible, onClose, onSaved }: 
           </ScrollView>
 
           {/* Footer Actions */}
-          <View style={styles.footer}>
+          <View style={[styles.footer, { paddingBottom: bottomPadding }]}>
             <Pressable style={styles.resetBtn} onPress={handleReset}>
               <RotateCcw color={colors.textSecondary} size={15} strokeWidth={2} />
               <Text style={styles.resetBtnText}>Reset</Text>
@@ -439,9 +444,10 @@ const getStyles = (colors: ColorTheme) =>
       maxHeight: '90%',
       paddingHorizontal: 20,
       paddingTop: 18,
-      paddingBottom: Platform.OS === 'ios' ? 36 : 20,
+      paddingBottom: 0,
       borderTopWidth: 1,
       borderColor: colors.border,
+      flexDirection: 'column',
     },
     header: {
       flexDirection: 'row',
@@ -477,6 +483,7 @@ const getStyles = (colors: ColorTheme) =>
       padding: 6,
     },
     scroll: {
+      flex: 1,
       marginTop: 12,
     },
     autoApplyRow: {
@@ -580,25 +587,26 @@ const getStyles = (colors: ColorTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      marginTop: 12,
-      paddingTop: 12,
+      paddingTop: 14,
       borderTopWidth: 1,
       borderColor: colors.border,
+      backgroundColor: colors.surface,
     },
     resetBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      borderRadius: 12,
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+      borderRadius: 14,
       borderWidth: 1,
       borderColor: colors.border,
+      backgroundColor: colors.inputBackground || colors.surface,
       gap: 6,
     },
     resetBtnText: {
-      fontFamily: 'Poppins_500Medium',
-      fontSize: 12,
+      fontFamily: 'Poppins_600SemiBold',
+      fontSize: 13,
       color: colors.textSecondary,
     },
     saveBtn: {
@@ -606,14 +614,20 @@ const getStyles = (colors: ColorTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: 12,
-      borderRadius: 12,
+      paddingVertical: 14,
+      borderRadius: 14,
       backgroundColor: colors.secondary,
-      gap: 6,
+      gap: 8,
+      shadowColor: colors.secondary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.35,
+      shadowRadius: 8,
+      elevation: 4,
     },
     saveBtnText: {
       fontFamily: 'Poppins_700Bold',
-      fontSize: 13,
+      fontSize: 14,
       color: '#FFFFFF',
+      letterSpacing: 0.2,
     },
   });
