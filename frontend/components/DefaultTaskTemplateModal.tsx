@@ -112,6 +112,7 @@ export default function DefaultTaskTemplateModal({ visible, onClose, onSaved }: 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
+        <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={styles.card}>
           {/* Header */}
           <View style={styles.header}>
@@ -437,11 +438,14 @@ const getStyles = (colors: ColorTheme) =>
       backgroundColor: 'rgba(0, 0, 0, 0.65)',
       justifyContent: 'flex-end',
     },
+    backdrop: {
+      flex: 1,
+    },
     card: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
-      maxHeight: '90%',
+      height: '84%',
       paddingHorizontal: 20,
       paddingTop: 18,
       paddingBottom: 0,
