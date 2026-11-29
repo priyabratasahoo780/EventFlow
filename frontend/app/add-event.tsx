@@ -580,6 +580,15 @@ export default function AddEventScreen() {
               <View style={styles.stepInactive} />
             </View>
           </View>
+          {!existingEvent && (
+            <Pressable
+              style={styles.headerQuickFillBtn}
+              onPress={() => applyDefaultValues(defaultTemplate, true)}
+            >
+              <Zap color="#FFFFFF" size={13} strokeWidth={2.8} />
+              <Text style={styles.headerQuickFillText}>Fill Defaults</Text>
+            </Pressable>
+          )}
         </View>
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
@@ -1268,6 +1277,26 @@ const getStyles = (colors: ColorTheme) => StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
     marginTop: 4,
+  },
+  headerQuickFillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.secondary,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 16,
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 5,
+    elevation: 4,
+  },
+  headerQuickFillText: {
+    fontFamily: 'Poppins_700Bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
   },
   stepActive: {
     width: 16,
