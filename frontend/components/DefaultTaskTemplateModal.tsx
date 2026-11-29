@@ -79,7 +79,7 @@ export default function DefaultTaskTemplateModal({ visible, onClose, onSaved }: 
   const [loading, setLoading] = useState(false);
 
   // Generous bottom padding to ensure buttons sit cleanly above Android navigation bars and iOS home indicators
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === 'android' ? 28 : 20) + 14;
+  const bottomPadding = Math.max(insets.bottom, Platform.OS === 'android' ? 44 : 20) + 16;
 
   useEffect(() => {
     if (visible) {
@@ -110,7 +110,7 @@ export default function DefaultTaskTemplateModal({ visible, onClose, onSaved }: 
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
         <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={styles.card}>
